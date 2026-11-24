@@ -1,0 +1,35 @@
+[1mdiff --git a/docs/GIT_GOTCHAS.md b/docs/GIT_GOTCHAS.md[m
+[1mindex 0e6eea9..03bb5dd 100644[m
+[1m--- a/docs/GIT_GOTCHAS.md[m
+[1m+++ b/docs/GIT_GOTCHAS.md[m
+[36m@@ -1,16 +1,15 @@[m
+[31m-# Git Gotchas[m
+[32m+[m[32m## Troubleshooting: Embedded Git Repositories[m
+ [m
+[31m-## 1. Embedded Git Repositories (The Submodule Trap)[m
+[31m-**Problem:** `warning: adding embedded git repository`.[m
+[31m-**Cause:** You ran `git init` inside a subfolder (like `benchmark/`) and then tried to add it to the main repo.[m
+[31m-**Fix:**[m
+[31m-1. `git rm --cached <folder>`[m
+[31m-2. `rm -rf <folder>/.git`[m
+[31m-3. `git add <folder>/`[m
+[31m-**Prevention:** Never run `git init` inside a monorepo unless you are creating a proper Git Submodule.[m
+[32m+[m[32m**Problem:** `warning: adding embedded git repository`[m
+ [m
+[31m-## 2. Non-Fast-Forward Push Error (After Rebase)[m
+[31m-**Problem:** `! [rejected] main -> main (non-fast-forward)`.[m
+[31m-**Cause:** You ran `git pull --rebase`, which rewrote your local commit history (changed commit hashes). The remote branch still has the old history.[m
+[31m-**Fix:** `git push --force-with-lease origin <branch-name>`[m
+[31m-**Prevention:** NEVER use `git push -f`. ALWAYS use `--force-with-lease` to ensure you don't overwrite a teammate's work.[m
+[32m+[m[32m**Cause:** Running `git init` inside a subfolder creates a nested Git repository.[m
+[32m+[m
+[32m+[m[32m**Fix:** From the monorepo root, untrack the folder, remove its inner `.git` directory, then add it again:[m
+[32m+[m
+[32m+[m[32m```bash[m
+[32m+[m[32mgit rm --cached <folder>[m
+[32m+[m[32mrm -rf <folder>/.git[m
+[32m+[m[32mgit add <folder>[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32m**Prevention:** Never run `git init` inside a monorepo.[m
+\ No newline at end of file[m

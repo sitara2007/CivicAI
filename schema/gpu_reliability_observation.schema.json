@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:civicai:gpu-reliability-observation:v0.1",
+  "title": "GPU reliability research observation",
+  "description": "Vendor-neutral envelope for research telemetry. It does not imply a live adapter or production ingestion path exists.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "experiment_id",
+    "job_id",
+    "phase",
+    "window_start",
+    "observed_at",
+    "clock_uncertainty_ms",
+    "scope",
+    "entity_id",
+    "topology_snapshot_id",
+    "related_entities",
+    "metric",
+    "value",
+    "unit",
+    "source",
+    "source_metric",
+    "quality"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "gpu-reliability/v0.1"
+    },
+    "experiment_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "job_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "phase": {
+      "enum": ["baseline", "fault", "recovery"]
+    },
+    "window_start": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "clock_uncertainty_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "scope": {
+      "enum": ["job", "rank", "gpu", "nic", "link"]
+    },
+    "entity_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "topology_snapshot_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Versioned job-to-rank-to-device-to-link mapping used for correlation."
+    },
+    "related_entities": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "metric": {
+      "enum": [
+        "collective_p95_ms",
+        "rank_step_p95_ms",
+        "link_utilization_ratio",
+        "link_retry_delta",
+        "link_drop_delta",
+        "gpu_throttle_ratio",
+        "gpu_clock_mhz",
+        "nic_tx_bytes_per_second",
+        "nic_rx_bytes_per_second"
+      ]
+    },
+    "value": {
+      "type": "number"
+    },
+    "unit": {
+      "enum": ["ms", "ratio", "count", "MHz", "bytes/s"]
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Adapter and source version, for example dcgm/4.x or rdma-statistics/kernel; mappings remain environment-specific."
+    },
+    "source_metric": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Original vendor/kernel metric or counter name before normalization."
+    },
+    "counter_epoch": {
+      "type": "string",
+      "description": "Optional monotonic counter lifecycle identifier; change it on resets/reinitialization."
+    },
+    "quality": {
+      "enum": ["observed", "estimated", "stale"]
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"metric": {"const": "collective_p95_ms"}}, "required": ["metric"]},
+      "then": {"properties": {"scope": {"const": "job"}, "unit": {"const": "ms"}, "value": {"exclusiveMinimum": 0}}}
+    },
+    {
+      "if": {"properties": {"metric": {"const": "rank_step_p95_ms"}}, "required": ["metric"]},
+      "then": {"properties": {"scope": {"const": "rank"}, "unit": {"const": "ms"}, "value": {"exclusiveMinimum": 0}}}
+    },
+    {
+      "if": {"properties": {"metric": {"enum": ["link_utilization_ratio"]}}, "required": ["metric"]},
+      "then": {"properties": {"scope": {"const": "link"}, "unit": {"const": "ratio"}, "value": {"minimum": 0, "maximum": 1}}}
+    },
+    {
+      "if": {"properties": {"metric": {"enum": ["link_retry_delta", "link_drop_delta"]}}, "required": ["metric"]},
+      "then": {"properties": {"scope": {"const": "link"}, "unit": {"const": "count"}, "value": {"minimum": 0}}}
+    },
+    {
+      "if": {"properties": {"metric": {"const": "gpu_throttle_ratio"}}, "required": ["metric"]},
+      "then": {"properties": {"scope": {"const": "gpu"}, "unit": {"const": "ratio"}, "value": {"minimum": 0, "maximum": 1}}}
+    },
+    {
+      "if": {"properties": {"metric": {"const": "gpu_clock_mhz"}}, "required": ["metric"]},
+      "then": {"properties": {"scope": {"const": "gpu"}, "unit": {"const": "MHz"}, "value": {"minimum": 0}}}
+    },
+    {
+      "if": {"properties": {"metric": {"enum": ["nic_tx_bytes_per_second", "nic_rx_bytes_per_second"]}}, "required": ["metric"]},
+      "then": {"properties": {"scope": {"const": "nic"}, "unit": {"const": "bytes/s"}, "value": {"minimum": 0}}}
+    }
+  ]
+}
