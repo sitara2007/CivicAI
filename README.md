@@ -143,3 +143,4 @@ uv sync --extra dev --extra rag
 ## License
 
 MIT /apache
+local workflow verified
